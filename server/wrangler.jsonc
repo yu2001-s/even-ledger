@@ -1,0 +1,19 @@
+// Even's API, agent connector and web pages. See docs/DESIGN.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "even",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-15",
+  // global_fetch_strictly_public: client ID metadata documents are fetched from the public internet only.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "vars": {
+    "PUBLIC_URL": "https://even.example.workers.dev",
+    "APPLE_BUNDLE_ID": "com.example.even",
+    "APPLE_TEAM_ID": "YOUR_TEAM_ID",
+    "TESTFLIGHT_URL": ""
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "even", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "00000000000000000000000000000000" }],
+  "observability": { "enabled": true }
+}

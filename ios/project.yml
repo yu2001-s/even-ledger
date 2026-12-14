@@ -1,0 +1,105 @@
+# XcodeGen spec. `xcodegen generate` writes Even.xcodeproj (gitignored).
+name: Even
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget: { iOS: "26.0" }
+  createIntermediateGroups: true
+  developmentLanguage: en
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Release: Config/Release.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: YOUR_TEAM_ID
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: "1"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+targets:
+  Even:
+    type: application
+    platform: iOS
+    sources:
+      - path: Even
+      - path: Shared
+    info:
+      path: Even/Info.plist
+      properties:
+        CFBundleDisplayName: Even
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, zh-Hant, zh-Hans]
+        UILaunchScreen: { UIColorName: LaunchBackground }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        # The Worker's public host; see Config/Shared.xcconfig.
+        EvenPublicHost: $(EVEN_PUBLIC_HOST)
+        # Debug builds may talk to `wrangler dev` on localhost (EVEN_API_BASE).
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
+        # even://join/<code> and even://connect/<id> mirror the universal links,
+        # which the simulator cannot always open.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.even
+            CFBundleURLSchemes: [even]
+    entitlements:
+      path: Even/Even.entitlements
+      properties:
+        com.apple.developer.applesignin: [Default]
+        com.apple.developer.associated-domains: ["applinks:$(EVEN_PUBLIC_HOST)"]
+        # Shared with the widgets, which read the snapshot the app writes.
+        com.apple.security.application-groups: [group.com.example.even]
+    dependencies:
+      - target: EvenWidgets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.even
+        PRODUCT_NAME: Even
+        # iPhone only. Set here because XcodeGen's per-target default (1,2) wins over the project setting.
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    scheme:
+      testTargets: [EvenTests]
+  EvenWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: EvenWidgets
+      - path: Shared
+    info:
+      path: EvenWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Even
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, zh-Hant, zh-Hans]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: EvenWidgets/EvenWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.example.even]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.even.widgets
+        PRODUCT_NAME: EvenWidgets
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+  EvenTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [EvenTests]
+    dependencies:
+      - target: Even
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.even.tests
+        GENERATE_INFOPLIST_FILE: YES

@@ -1,0 +1,6 @@
+# Single-package workspace; this file holds pnpm's build-script approvals.
+allowBuilds:
+  esbuild: true
+  workerd: true
+
+minimumReleaseAge: 1440

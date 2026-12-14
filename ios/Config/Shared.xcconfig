@@ -1,0 +1,5 @@
+// Public origin of the Even Worker. The app's API base, its associated domain
+// (universal links for /join and /connect) and the MCP URL shown in Settings
+// all derive from this one value; keep it in step with PUBLIC_URL in
+// server/wrangler.jsonc.
+EVEN_PUBLIC_HOST = even.example.workers.dev
